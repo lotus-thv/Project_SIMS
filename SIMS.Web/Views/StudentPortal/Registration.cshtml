@@ -1,0 +1,120 @@
+@model IEnumerable<SIMS.Application.DTOs.AvailableCourseDto>
+@{
+    ViewData["Title"] = "Course Registration";
+    var courses = Model.ToList();
+    var enrolledCount = courses.Count(c => c.IsEnrolled);
+    var selectedCredits = courses.Where(c => c.IsEnrolled).Sum(c => c.Credits);
+}
+
+<div class="workspace-page">
+    <div class="page-heading">
+        <div>
+            <h1>Course registration</h1>
+            <p class="page-subtitle">Departmental offerings available in the open semester</p>
+        </div>
+        <div class="page-actions">
+            <a asp-action="MyGrades" class="btn btn-outline-secondary">View transcript</a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+            <i class="bi bi-check-circle" aria-hidden="true"></i>
+            <span>@TempData["SuccessMessage"]</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+            <span>@TempData["ErrorMessage"]</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <section class="stat-ledger stat-ledger--3" aria-label="Registration summary">
+        <div class="stat-ledger-cell">
+            <span class="stat-ledger-label">Department offerings</span>
+            <span class="stat-ledger-value">@courses.Count</span>
+            <span class="stat-ledger-meta">Courses open to your department</span>
+        </div>
+        <div class="stat-ledger-cell">
+            <span class="stat-ledger-label">Registered courses</span>
+            <span class="stat-ledger-value">@enrolledCount</span>
+            <span class="stat-ledger-meta">Current active semester</span>
+        </div>
+        <div class="stat-ledger-cell is-accent">
+            <span class="stat-ledger-label">Selected credits</span>
+            <span class="stat-ledger-value">@selectedCredits</span>
+            <span class="stat-ledger-meta">Enrolled credit hours</span>
+        </div>
+    </section>
+
+    <section class="card ledger-panel mb-4" aria-label="Available courses">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Course title</th>
+                            <th>Credits</th>
+                            <th>Department</th>
+                            <th>Instructor</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (courses.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-5">No courses are currently published for your department</td>
+                            </tr>
+                        }
+                        @foreach (var item in courses)
+                        {
+                            <tr>
+                                <td><span class="code-badge">@item.Code</span></td>
+                                <td class="fw-semibold text-dark">@item.Title</td>
+                                <td><span class="credit-pill">@item.Credits cr</span></td>
+                                <td><span class="badge bg-secondary">@item.DepartmentName</span></td>
+                                <td><span class="faculty-name">@item.AssignedFacultyName</span></td>
+                                <td>
+                                    @if (item.IsEnrolled)
+                                    {
+                                        <span class="badge bg-success"><span class="status-dot" aria-hidden="true"></span> Enrolled</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-indicator"><span class="status-dot" aria-hidden="true"></span> Available</span>
+                                    }
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    @if (item.IsEnrolled)
+                                    {
+                                        <form asp-action="Drop" method="post" class="d-inline"
+                                              data-confirm-label="Drop course"
+                                              data-confirm="Drop your registration for @item.Code (@item.Title)?">
+                                            <input type="hidden" name="courseId" value="@item.CourseId" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Drop</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form asp-action="Enroll" method="post" class="d-inline">
+                                            <input type="hidden" name="courseId" value="@item.CourseId" />
+                                            <button type="submit" class="btn btn-sm btn-primary">Enroll</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</div>

@@ -1,0 +1,41 @@
+@{
+    var accountName = User.Identity?.Name ?? "Account";
+    var displayName = accountName.Split('@')[0].Replace('.', ' ');
+    if (displayName.Length > 0) displayName = char.ToUpperInvariant(displayName[0]) + displayName[1..];
+    var initials = string.Concat(displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(word => char.ToUpperInvariant(word[0])));
+    var role = User.IsInRole("Administrator") ? "Administrator" : User.IsInRole("Faculty") ? "Faculty" : "Student";
+}
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="dropdown account-dropdown">
+        <button class="account-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu for @displayName">
+            <span class="account-avatar">@initials</span>
+            <span class="account-details">
+                <strong>@displayName</strong>
+                <small>@role</small>
+            </span>
+            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+        </button>
+        <div class="dropdown-menu dropdown-menu-end account-menu">
+            <div class="account-menu-heading">
+                <strong>@displayName</strong>
+                <small>@accountName · @role</small>
+            </div>
+            @if (User.IsInRole("Student"))
+            {
+                <a class="dropdown-item" asp-area="" asp-controller="StudentPortal" asp-action="Profile">
+                    <i class="bi bi-person-vcard" aria-hidden="true"></i> My profile
+                </a>
+            }
+            <a class="dropdown-item" asp-area="Identity" asp-page="/Account/Manage/Index">
+                <i class="bi bi-sliders" aria-hidden="true"></i> Account settings
+            </a>
+            <div class="dropdown-divider"></div>
+            <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post">
+                <button type="submit" class="dropdown-item text-danger w-100 border-0 bg-transparent">
+                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sign out
+                </button>
+            </form>
+        </div>
+    </div>
+}

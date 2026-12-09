@@ -1,0 +1,107 @@
+@model IEnumerable<SIMS.Application.DTOs.CourseGradeDto>
+@{
+    ViewData["Title"] = "Gradebook · " + ViewBag.CourseCode;
+    var entries = Model.ToList();
+    var gradedCount = entries.Count(e => e.Grade.HasValue);
+    var gradedRatio = entries.Count > 0 ? (gradedCount / (double)entries.Count).ToString("0.####", System.Globalization.CultureInfo.InvariantCulture) : "0";
+    var gradedPct = entries.Count > 0 ? (int)Math.Round(gradedCount * 100.0 / entries.Count) : 0;
+}
+
+<div class="workspace-page">
+    <div class="page-heading">
+        <div>
+            <h1>@ViewBag.CourseCode · Gradebook</h1>
+            <p class="page-subtitle">@ViewBag.CourseTitle · 0.0–10.0 scale (5.0 passes, 8.0 distinction, blank clears)</p>
+        </div>
+        <div class="page-actions">
+            <a asp-action="ClassList" asp-route-id="@ViewBag.CourseId" class="btn btn-outline-secondary">Class roster</a>
+            <a asp-action="Index" class="btn btn-outline-secondary">All classes</a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+            <i class="bi bi-check-circle" aria-hidden="true"></i>
+            <span>@TempData["SuccessMessage"]</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+            <span>@TempData["ErrorMessage"]</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <section class="card ledger-panel mb-4" aria-label="Course gradebook">
+        @if (entries.Count > 0)
+        {
+            <div class="gradebook-progress-bar">
+                <div class="gradebook-progress-meta">
+                    <span>Graded <strong data-gradebook-count>@gradedCount / @entries.Count</strong></span>
+                    <span data-gradebook-pct>@(gradedPct)%</span>
+                </div>
+                <div class="gradebook-progress-track" aria-hidden="true">
+                    <div class="gradebook-progress-fill" data-gradebook-fill style="transform-origin: left center; transform: scaleX(@gradedRatio);"></div>
+                </div>
+            </div>
+        }
+        <div class="card-body">
+            <form asp-action="SaveGrades" method="post">
+                <input type="hidden" name="courseId" value="@ViewBag.CourseId" />
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle" data-sortable="none">
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Student name</th>
+                                <th>Semester</th>
+                                <th style="width: 248px;">Final score (0–10)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                int index = 0;
+                            }
+                            @if (entries.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-5">No students have registered for this course yet</td>
+                                </tr>
+                            }
+                            @foreach (var item in entries)
+                            {
+                                <tr>
+                                    <td><span class="code-badge">@item.StudentCode</span></td>
+                                    <td class="fw-semibold text-dark">@item.StudentName</td>
+                                    <td><span class="badge bg-secondary font-mono">@item.SemesterName</span></td>
+                                    <td>
+                                        <input type="hidden" name="updates[@index].EnrollmentId" value="@item.EnrollmentId" />
+                                        <div class="grade-entry-cell">
+                                            <input type="number" step="0.1" min="0" max="10" name="updates[@index].Grade" value="@item.Grade" class="form-control grade-input" aria-label="Final grade for @item.StudentName" placeholder="—" />
+                                            <span class="academic-status academic-status-pending grade-live-pill" data-grade-pill><span class="status-dot" aria-hidden="true"></span> Ungraded</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                index++;
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="ledger-footer-actions">
+                    <div class="d-flex align-items-center flex-wrap gap-3">
+                        <span class="text-muted small">Filtering rows preserves all unsaved score edits</span>
+                        <span class="unsaved-badge" data-unsaved-indicator hidden>
+                            <span class="status-dot" style="background: var(--color-warning);" aria-hidden="true"></span> Unsaved edits
+                        </span>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save grades</button>
+                </div>
+            </form>
+        </div>
+    </section>
+</div>

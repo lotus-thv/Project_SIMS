@@ -1,0 +1,100 @@
+@model SIMS.Application.DTOs.MyProfileDto
+@{
+    ViewData["Title"] = "My Profile";
+    var initials = string.Concat(Model.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => char.ToUpperInvariant(part[0])));
+}
+
+<div class="workspace-page">
+    <div class="page-heading">
+        <div>
+            <h1>My profile</h1>
+            <p class="page-subtitle">Student identification and personal record</p>
+        </div>
+        <a asp-area="Identity" asp-page="/Account/Manage/Index" class="btn btn-outline-secondary">Account settings</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success mb-4" role="alert"><i class="bi bi-check-circle" aria-hidden="true"></i> <span>@TempData["SuccessMessage"]</span></div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger mb-4" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> <span>@TempData["ErrorMessage"]</span></div>
+    }
+
+    <div class="row g-4">
+        <div class="col-xl-4">
+            <section class="card surface-panel profile-summary h-100">
+                <div class="profile-id-header">
+                    <span>Student card</span>
+                    <span class="profile-id-accent">@Model.StudentId</span>
+                </div>
+                <div class="card-body text-center">
+                    @if (!string.IsNullOrWhiteSpace(Model.AvatarUrl))
+                    {
+                        <img src="@Model.AvatarUrl" alt="Portrait photo of @Model.FullName" width="80" height="80" class="profile-photo" />
+                    }
+                    else
+                    {
+                        <span class="profile-photo profile-initials" role="img" aria-label="Initials for @Model.FullName">@initials</span>
+                    }
+                    <h2 class="mb-1">@Model.FullName</h2>
+                    <p class="text-muted small mb-3">@Model.DepartmentName</p>
+                    <div class="d-flex justify-content-center align-items-center gap-3 flex-wrap">
+                        <span class="code-badge">@Model.StudentId</span>
+                        <span class="badge bg-success"><span class="status-dot" aria-hidden="true"></span> Active</span>
+                    </div>
+
+                    <div class="profile-divider"></div>
+
+                    <form asp-action="UpdateAvatar" method="post" enctype="multipart/form-data" class="profile-upload text-start">
+                        <label for="avatar" class="form-label">Profile photo<span class="required-mark" aria-hidden="true">*</span></label>
+                        <input id="avatar" name="avatar" type="file" accept="image/png,image/jpeg" class="form-control" required aria-describedby="avatarHelp" />
+                        <div id="avatarHelp" class="form-text">PNG or JPG up to 2 MB</div>
+                        <button type="submit" class="btn btn-outline-primary w-100 mt-3">Upload photo</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-xl-8">
+            <section class="card surface-panel h-100">
+                <div class="card-header">
+                    <h2 class="mb-0">Student record</h2>
+                </div>
+                <div class="card-body">
+                    <dl class="profile-details mb-0">
+                        <div>
+                            <dt>Full name</dt>
+                            <dd>@Model.FullName</dd>
+                        </div>
+                        <div>
+                            <dt>Student ID</dt>
+                            <dd><span class="code-badge">@Model.StudentId</span></dd>
+                        </div>
+                        <div>
+                            <dt>Email</dt>
+                            <dd><a class="table-email" href="mailto:@Model.Email">@Model.Email</a></dd>
+                        </div>
+                        <div>
+                            <dt>Department</dt>
+                            <dd>@Model.DepartmentName</dd>
+                        </div>
+                        <div>
+                            <dt>Date of birth</dt>
+                            <dd class="font-mono">@Model.DateOfBirth.ToString("dd MMMM yyyy")</dd>
+                        </div>
+                        <div>
+                            <dt>Address</dt>
+                            <dd>@(string.IsNullOrWhiteSpace(Model.Address) ? "Not provided" : Model.Address)</dd>
+                        </div>
+                    </dl>
+                    <p class="profile-help">
+                        <i class="bi bi-info-circle" aria-hidden="true"></i>
+                        <span>Contact your campus administrator to update official personal details or department placement.</span>
+                    </p>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,75 @@
+@model SIMS.Application.DTOs.UpdateCourseDto
+@{
+    ViewData["Title"] = "Edit Course";
+}
+
+<div class="workspace-page workspace-form-page">
+    <div class="page-heading">
+        <div>
+            <h1>Edit course</h1>
+            <p class="page-subtitle">Fields marked with <span class="required-mark" aria-hidden="true">*</span> are required</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary">Back to courses</a>
+    </div>
+
+    <div class="card surface-panel mb-4">
+        <div class="card-body">
+            <form asp-action="Edit" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-4" role="alert"></div>
+                <input type="hidden" asp-for="Id" />
+
+                <h2 class="form-group-heading">Course details</h2>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-9">
+                        <label asp-for="Title" class="form-label">Course title<span class="required-mark" aria-hidden="true">*</span></label>
+                        <input asp-for="Title" class="form-control" aria-describedby="title-error" />
+                        <span asp-validation-for="Title" class="text-danger" id="title-error"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Credits" class="form-label">Credits (1–10)<span class="required-mark" aria-hidden="true">*</span></label>
+                        <input asp-for="Credits" type="number" min="1" max="10" class="form-control font-mono" aria-describedby="credits-error" />
+                        <span asp-validation-for="Credits" class="text-danger" id="credits-error"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label">Description</label>
+                    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <h2 class="form-group-heading">Department and assignment</h2>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="DepartmentId" class="form-label">Department<span class="required-mark" aria-hidden="true">*</span></label>
+                        <select asp-for="DepartmentId" class="form-select" asp-items="ViewBag.Departments" aria-describedby="dept-error"></select>
+                        <span asp-validation-for="DepartmentId" class="text-danger" id="dept-error"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="AssignedFacultyId" class="form-label">Assigned faculty</label>
+                        <select asp-for="AssignedFacultyId" class="form-select" asp-items="ViewBag.Faculties">
+                            <option value="">Unassigned</option>
+                        </select>
+                        <span asp-validation-for="AssignedFacultyId" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="PrerequisiteCourseId" class="form-label">Prerequisite course</label>
+                        <select asp-for="PrerequisiteCourseId" class="form-select" asp-items="ViewBag.Prerequisites">
+                            <option value="">None</option>
+                        </select>
+                        <span asp-validation-for="PrerequisiteCourseId" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

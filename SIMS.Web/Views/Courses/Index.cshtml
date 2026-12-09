@@ -1,0 +1,88 @@
+@model IEnumerable<SIMS.Application.DTOs.CourseDto>
+@{
+    ViewData["Title"] = "Courses";
+    var courses = Model.ToList();
+}
+
+<div class="workspace-page">
+    <div class="page-heading">
+        <div>
+            <h1>Courses <span class="page-title-meta">@courses.Count</span></h1>
+            <p class="page-subtitle">Published subjects, credit weights, owning departments, and assigned instructors</p>
+        </div>
+        <div class="page-actions">
+            <a asp-action="Create" class="btn btn-primary">Add course</a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+            <i class="bi bi-check-circle" aria-hidden="true"></i>
+            <span>@TempData["SuccessMessage"]</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <section class="card ledger-panel mb-4" aria-label="Course catalog">
+        @if (courses.Count == 0)
+        {
+            <div class="empty-state">
+                <i class="bi bi-journal-bookmark" aria-hidden="true"></i>
+                <h2>No courses in the catalog</h2>
+                <p>Add a course to make it available for faculty assignment and student registration</p>
+                <a asp-action="Create" class="btn btn-primary">Add course</a>
+            </div>
+        }
+        else
+        {
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Course title</th>
+                                <th>Credits</th>
+                                <th>Department</th>
+                                <th>Assigned faculty</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in courses)
+                            {
+                                <tr>
+                                    <td><span class="code-badge">@item.Code</span></td>
+                                    <td class="fw-semibold text-dark">@item.Title</td>
+                                    <td><span class="credit-pill">@item.Credits cr</span></td>
+                                    <td><span class="badge bg-secondary">@item.DepartmentName</span></td>
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(item.AssignedFacultyName))
+                                        {
+                                            <span class="faculty-name">@item.AssignedFacultyName</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning"><span class="status-dot" aria-hidden="true"></span> Unassigned</span>
+                                        }
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        <div class="table-row-actions">
+                                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary" aria-label="Edit course @item.Code">Edit</a>
+                                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                                                  data-confirm-label="Delete course"
+                                                  data-confirm="Delete course @item.Code (@item.Title) from the catalog?">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Delete course @item.Code">Delete</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </section>
+</div>

@@ -1,0 +1,14 @@
+@model ErrorViewModel
+@{ ViewData["Title"] = "Request Failed"; }
+<section class="surface-panel error-panel">
+    <div class="empty-state">
+        <i class="bi bi-exclamation-octagon" aria-hidden="true"></i>
+        <h1>Unable to complete request</h1>
+        <p>The server encountered an unexpected problem while processing this action. Return to your workspace and try again, or share the request ID below with your administrator.</p>
+        @if (Model.ShowRequestId)
+        {
+            <p class="error-reference mb-4">Request ID: @Model.RequestId</p>
+        }
+        <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-primary">Return to overview</a>
+    </div>
+</section>

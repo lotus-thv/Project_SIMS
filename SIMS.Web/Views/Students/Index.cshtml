@@ -1,0 +1,96 @@
+@model IEnumerable<SIMS.Application.DTOs.StudentDto>
+@{
+    ViewData["Title"] = "Students";
+    var students = Model.ToList();
+}
+
+<div class="workspace-page">
+    <div class="page-heading">
+        <div>
+            <h1>Students <span class="page-title-meta">@students.Count</span></h1>
+            <p class="page-subtitle">Enrolled student records, campus email accounts, and departmental placements</p>
+        </div>
+        <div class="page-actions">
+            <a asp-controller="DataTransfer" asp-action="Export" asp-route-kind="students" class="btn btn-outline-secondary">Export CSV</a>
+            <a asp-action="Create" class="btn btn-primary">Add student</a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+            <i class="bi bi-check-circle" aria-hidden="true"></i>
+            <span>@TempData["SuccessMessage"]</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <section class="card ledger-panel mb-4" aria-label="Student directory">
+        @if (students.Count == 0)
+        {
+            <div class="empty-state">
+                <i class="bi bi-people" aria-hidden="true"></i>
+                <h2>No student records yet</h2>
+                <p>Add a student individually or import a UTF-8 CSV sheet from the CSV Data Hub</p>
+                <a asp-action="Create" class="btn btn-primary">Add student</a>
+            </div>
+        }
+        else
+        {
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Department</th>
+                                <th>Date of birth</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in students)
+                            {
+                                var nameParts = new[] { item.FirstName, item.LastName }
+                                    .Where(name => !string.IsNullOrWhiteSpace(name))
+                                    .Select(name => name.Trim()).ToList();
+                                var displayName = nameParts.Count > 0 ? string.Join(" ", nameParts) : item.StudentId;
+                                var initials = string.Concat(nameParts.Select(name => System.Globalization.StringInfo.GetNextTextElement(name).ToUpperInvariant()));
+                                <tr>
+                                    <td><span class="code-badge">@item.StudentId</span></td>
+                                    <td>
+                                        <div class="record-identity">
+                                            <span class="person-avatar" aria-hidden="true">@(initials.Length > 0 ? initials : "?")</span>
+                                            <div>
+                                                <strong>@displayName</strong>
+                                                @if (!string.IsNullOrWhiteSpace(item.Address))
+                                                {
+                                                    <small>@item.Address</small>
+                                                }
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><a class="table-email" href="mailto:@item.Email">@item.Email</a></td>
+                                    <td><span class="badge bg-secondary">@item.DepartmentName</span></td>
+                                    <td class="text-muted font-mono text-nowrap">@item.DateOfBirth.ToString("dd MMM yyyy")</td>
+                                    <td class="text-end text-nowrap">
+                                        <div class="table-row-actions">
+                                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary" aria-label="Edit @item.FirstName @item.LastName">Edit</a>
+                                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                                                  data-confirm-label="Delete student"
+                                                  data-confirm="Permanently delete @item.FirstName @item.LastName (@item.StudentId) and revoke their sign-in account?">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Delete @item.FirstName @item.LastName">Delete</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </section>
+</div>

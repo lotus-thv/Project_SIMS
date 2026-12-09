@@ -1,0 +1,264 @@
+@{
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var role = User.IsInRole("Administrator") ? "Administrator" : User.IsInRole("Faculty") ? "Faculty" : "Student";
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var title = ViewData["Title"]?.ToString() ?? "Overview";
+    string Active(string name, string? page = null) => controller == name && (page == null || action == page) ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#141415" />
+    <title>@title · SIMS</title>
+    <script>
+        (() => {
+            try {
+                const theme = localStorage.getItem('sims-theme') === 'light' ? 'light' : 'dark';
+                document.documentElement.dataset.theme = theme;
+                document.documentElement.dataset.bsTheme = theme;
+            } catch {
+                document.documentElement.dataset.theme = 'dark';
+                document.documentElement.dataset.bsTheme = 'dark';
+            }
+        })();
+    </script>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/workspace-pages.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="@(signedIn ? "workspace" : "guest-workspace")">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    @if (signedIn)
+    {
+        <aside class="app-sidebar" id="app-sidebar" aria-label="Primary navigation">
+            <div class="sidebar-header">
+                <a class="app-brand" asp-area="" asp-controller="Home" asp-action="Index" aria-label="SIMS home">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 4L21 8.5L12 13L3 8.5L12 4Z" fill="currentColor" />
+                            <path d="M6.5 11.5V16.2C6.5 18 9 19.5 12 19.5C15 19.5 17.5 18 17.5 16.2V11.5L12 14.3L6.5 11.5Z" fill="currentColor" fill-opacity="0.6" />
+                        </svg>
+                    </span>
+                    <span class="brand-wordmark">SIMS</span>
+                </a>
+                <button class="sidebar-collapse-btn" type="button" data-sidebar-collapse aria-pressed="false" aria-label="Toggle compact sidebar" title="Collapse sidebar">
+                    <i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i>
+                </button>
+                <button class="icon-button sidebar-close" type="button" data-sidebar-close aria-label="Close navigation">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <button class="sidebar-search-btn" type="button" data-bs-toggle="modal" data-bs-target="#page-search" title="Search pages (Ctrl + K)">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <span>Search</span>
+                <span class="keycap-group" aria-hidden="true"><kbd>Ctrl</kbd><kbd>K</kbd></span>
+            </button>
+
+            <nav class="sidebar-navigation" aria-label="Portal sections">
+                <div class="nav-section-label">Navigation</div>
+                <a asp-area="" asp-controller="Home" asp-action="Index" class="sidebar-link @Active("Home")" title="Overview">
+                    <i class="bi bi-grid-1x2" aria-hidden="true"></i><span>Overview</span>
+                </a>
+
+                @if (User.IsInRole("Administrator"))
+                {
+                    <div class="nav-section-label">Registry</div>
+                    <a asp-area="" asp-controller="Students" asp-action="Index" class="sidebar-link @Active("Students")" title="Students">
+                        <i class="bi bi-people" aria-hidden="true"></i><span>Students</span>
+                    </a>
+                    <a asp-area="" asp-controller="Courses" asp-action="Index" class="sidebar-link @Active("Courses")" title="Courses">
+                        <i class="bi bi-journal-bookmark" aria-hidden="true"></i><span>Courses</span>
+                    </a>
+                }
+
+                @if (User.IsInRole("Student"))
+                {
+                    <div class="nav-section-label">Academics</div>
+                    <a asp-area="" asp-controller="StudentPortal" asp-action="Profile" class="sidebar-link @Active("StudentPortal", "Profile")" title="My Profile">
+                        <i class="bi bi-person-vcard" aria-hidden="true"></i><span>My Profile</span>
+                    </a>
+                    <a asp-area="" asp-controller="StudentPortal" asp-action="Registration" class="sidebar-link @Active("StudentPortal", "Registration")" title="Course Registration">
+                        <i class="bi bi-journal-plus" aria-hidden="true"></i><span>Course Registration</span>
+                    </a>
+                    <a asp-area="" asp-controller="StudentPortal" asp-action="MyGrades" class="sidebar-link @Active("StudentPortal", "MyGrades")" title="Transcript">
+                        <i class="bi bi-bar-chart-line" aria-hidden="true"></i><span>Transcript</span>
+                    </a>
+                }
+
+                @if (User.IsInRole("Faculty") || User.IsInRole("Administrator"))
+                {
+                    <div class="nav-section-label">Teaching and data</div>
+                    <a asp-area="" asp-controller="Faculty" asp-action="Index" class="sidebar-link @Active("Faculty")" title="Classes & Grading">
+                        <i class="bi bi-easel2" aria-hidden="true"></i><span>Classes &amp; Grading</span>
+                    </a>
+                    <a asp-area="" asp-controller="DataTransfer" asp-action="Index" class="sidebar-link @Active("DataTransfer")" title="CSV Data Hub">
+                        <i class="bi bi-arrow-down-up" aria-hidden="true"></i><span>CSV Data Hub</span>
+                    </a>
+                }
+            </nav>
+
+            <div class="sidebar-bottom">
+                <button class="sidebar-help" type="button" data-bs-toggle="modal" data-bs-target="#workspace-help" title="Shortcuts and help">
+                    <i class="bi bi-question-circle" aria-hidden="true"></i>
+                    <span>Shortcuts &amp; Help</span>
+                </button>
+                <div class="sidebar-role-meta">
+                    <span>@role</span>
+                    <span>SIMS</span>
+                </div>
+            </div>
+        </aside>
+
+        <button class="sidebar-backdrop" type="button" data-sidebar-close aria-label="Close navigation" tabindex="-1"></button>
+
+        <div class="workspace-body">
+            <header class="app-topbar">
+                <div class="d-flex align-items-center gap-2 min-width-0">
+                    <button class="icon-button mobile-nav-toggle" type="button" data-sidebar-toggle aria-controls="app-sidebar" aria-expanded="false" aria-label="Open navigation">
+                        <i class="bi bi-list" aria-hidden="true"></i>
+                    </button>
+                    <nav class="topbar-breadcrumb" aria-label="Breadcrumb">
+                        <span class="breadcrumb-role">@role</span>
+                        <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                        <strong>@title</strong>
+                    </nav>
+                </div>
+                <div class="topbar-actions">
+                    <span class="topbar-date" data-local-date>Today</span>
+                    <button class="icon-button mobile-search-toggle" type="button" data-bs-toggle="modal" data-bs-target="#page-search" aria-label="Search pages">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                    </button>
+                    <button class="theme-toggle-btn" type="button" data-theme-toggle aria-pressed="true" aria-label="Switch to light mode" title="Toggle theme">
+                        <i class="bi bi-sun theme-icon-light" aria-hidden="true"></i>
+                        <i class="bi bi-moon theme-icon-dark" aria-hidden="true"></i>
+                        <span class="theme-toggle-label">Light</span>
+                    </button>
+                    <partial name="_LoginPartial" />
+                </div>
+            </header>
+
+            <main id="main-content" class="main-content" tabindex="-1">@RenderBody()</main>
+
+            <footer class="workspace-footer">
+                <span>© @DateTime.UtcNow.Year SIMS · Student Information Management System</span>
+                <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy &amp; Data Policy</a>
+            </footer>
+        </div>
+
+        <div class="modal fade search-modal" id="page-search" tabindex="-1" aria-labelledby="page-search-title" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-6" id="page-search-title">Jump to page</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <label for="page-search-input" class="visually-hidden">Search workspace pages</label>
+                        <div class="command-input">
+                            <i class="bi bi-search" aria-hidden="true"></i>
+                            <input id="page-search-input" type="search" placeholder="Search" autocomplete="off" />
+                        </div>
+                        <nav id="page-search-results" aria-label="Page search results"></nav>
+                        <p class="search-no-results text-muted py-3 text-center mb-0" hidden>No pages match your query</p>
+                    </div>
+                    <div class="modal-footer justify-content-between font-mono">
+                        <small class="text-muted">↑ ↓ select · Enter open</small>
+                        <small class="text-muted">Esc close</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="workspace-help" tabindex="-1" aria-labelledby="workspace-help-title" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-6" id="workspace-help-title">Shortcuts &amp; controls</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="mb-3">Signed in as <strong>@role</strong></p>
+                        <div class="help-feature">
+                            <i class="bi bi-arrow-down-up" aria-hidden="true"></i>
+                            <div>
+                                <strong>Sort, filter, and compact tables</strong>
+                                <p>Select any column header to sort rows, switch row density for larger lists, or expand Filters to narrow records.</p>
+                            </div>
+                        </div>
+                        <div class="help-feature">
+                            <i class="bi bi-command" aria-hidden="true"></i>
+                            <div>
+                                <strong>Quick navigation</strong>
+                                <p>Press Ctrl + K from any screen to jump between pages or switch light and dark themes.</p>
+                            </div>
+                        </div>
+                        <div class="help-feature">
+                            <i class="bi bi-shield-check" aria-hidden="true"></i>
+                            <div>
+                                <strong>Unsaved edit protection</strong>
+                                <p>Forms and gradebooks track live changes and warn before closing while edits remain unsaved.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="confirm-action-modal" tabindex="-1" aria-labelledby="confirm-action-title" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-6 text-danger" id="confirm-action-title">Delete record</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p id="confirm-action-message" class="mb-0"></p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep record</button>
+                        <button type="button" class="btn btn-danger" id="confirm-action-submit">Delete record</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <header class="guest-header">
+            <a class="app-brand" href="/">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M12 4L21 8.5L12 13L3 8.5L12 4Z" fill="currentColor" />
+                        <path d="M6.5 11.5V16.2C6.5 18 9 19.5 12 19.5C15 19.5 17.5 18 17.5 16.2V11.5L12 14.3L6.5 11.5Z" fill="currentColor" fill-opacity="0.6" />
+                    </svg>
+                </span>
+                <span class="brand-wordmark">SIMS</span>
+            </a>
+            <div class="d-flex align-items-center gap-2">
+                <button class="theme-toggle-btn" type="button" data-theme-toggle aria-pressed="true" aria-label="Switch to light mode">
+                    <i class="bi bi-sun theme-icon-light" aria-hidden="true"></i>
+                    <i class="bi bi-moon theme-icon-dark" aria-hidden="true"></i>
+                    <span class="theme-toggle-label">Light</span>
+                </button>
+                <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Login">Sign in</a>
+            </div>
+        </header>
+        <main id="main-content" class="guest-main" tabindex="-1">@RenderBody()</main>
+    }
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,116 @@
+@model SIMS.Web.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Academic Overview";
+    var gpaMetric = Model.Metrics.FirstOrDefault(m => m.Label.Contains("Average", StringComparison.OrdinalIgnoreCase));
+    double gpaValue = 0;
+    var hasGpa = gpaMetric != null && double.TryParse(
+        gpaMetric.Value.Replace(',', '.'),
+        System.Globalization.NumberStyles.Any,
+        System.Globalization.CultureInfo.InvariantCulture,
+        out gpaValue);
+    var gpaPct = hasGpa ? Math.Clamp(gpaValue * 10.0, 0, 100).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) : "0";
+    var standingText = !hasGpa ? "Awaiting graded courses"
+        : gpaValue >= 8.0 ? "Distinction standing"
+        : gpaValue >= 5.0 ? "Good academic standing"
+        : "Academic review";
+}
+<div class="dashboard dashboard-student">
+    <header class="page-heading">
+        <div>
+            <h1>Academic overview</h1>
+            <p class="page-subtitle">@Model.Subtitle</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-outline-secondary" asp-controller="StudentPortal" asp-action="MyGrades">View transcript</a>
+            <a class="btn btn-primary" asp-controller="StudentPortal" asp-action="Registration">Register courses</a>
+        </div>
+    </header>
+
+    @if (Model.Notice != null)
+    {
+        <div class="alert alert-info" role="status">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+            <span>@Model.Notice</span>
+        </div>
+    }
+    else
+    {
+        <partial name="_Metrics" model="Model" />
+
+        <div class="row g-4 mb-4">
+            <div class="col-xl-8">
+                <section class="surface-panel student-enrollment-panel h-100">
+                    <div>
+                        <h2>Academic standing &amp; registration</h2>
+                        <p>Review your credit-weighted standing and enroll or drop departmental courses during open semesters</p>
+
+                        <div class="standing-meter-box">
+                            <div class="standing-meter-header">
+                                <strong>10-point GPA scale · @standingText</strong>
+                                <span class="standing-meter-score">@(hasGpa ? $"{gpaMetric!.Value} / 10.00" : "— / 10.00")</span>
+                            </div>
+                            <div class="standing-meter-track" role="progressbar" aria-valuenow="@(hasGpa ? gpaValue.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) : "0")" aria-valuemin="0" aria-valuemax="10" aria-label="Weighted GPA progress on 10-point scale">
+                                <div class="standing-meter-fill" style="width: @(gpaPct)%"></div>
+                                <span class="standing-meter-marker" style="left: 50%;" title="Passing threshold: 5.0"></span>
+                                <span class="standing-meter-marker" style="left: 80%;" title="Distinction threshold: 8.0"></span>
+                            </div>
+                            <div class="standing-meter-scale">
+                                <span>0.0</span>
+                                <span>5.0 Pass</span>
+                                <span>8.0 Distinction</span>
+                                <span>10.0</span>
+                            </div>
+                        </div>
+
+                        <ul class="student-policy-list">
+                            <li>
+                                <strong>Departmental scope</strong>
+                                <span>Only courses published under your department are eligible</span>
+                            </li>
+                            <li>
+                                <strong>Grading scale</strong>
+                                <span>0.0 to 10.0 scale; scores of 5.0 and above earn credit</span>
+                            </li>
+                            <li>
+                                <strong>Weighted GPA</strong>
+                                <span>Calculated across graded courses weighted by credit hours</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div>
+                        <a class="btn btn-primary" asp-controller="StudentPortal" asp-action="Registration">Browse departmental courses</a>
+                    </div>
+                </section>
+            </div>
+            <aside class="col-xl-4">
+                <section class="surface-panel dashboard-quick-panel h-100">
+                    <div class="dashboard-panel-heading">
+                        <div>
+                            <h2>Student records</h2>
+                            <p class="dashboard-panel-subtitle">Identity and academic history</p>
+                        </div>
+                    </div>
+                    <div class="dashboard-quick-links">
+                        <a asp-controller="StudentPortal" asp-action="Profile">
+                            <span class="quick-icon"><i class="bi bi-person-vcard" aria-hidden="true"></i></span>
+                            <span><strong>My profile</strong><small>Student ID, department, and photo</small></span>
+                            <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                        </a>
+                        <a asp-controller="StudentPortal" asp-action="MyGrades">
+                            <span class="quick-icon"><i class="bi bi-bar-chart-line" aria-hidden="true"></i></span>
+                            <span><strong>Transcript</strong><small>All semester grades and earned credits</small></span>
+                            <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                        </a>
+                        <a asp-controller="StudentPortal" asp-action="Registration">
+                            <span class="quick-icon"><i class="bi bi-journal-plus" aria-hidden="true"></i></span>
+                            <span><strong>Course registration</strong><small>Add or drop open semester subjects</small></span>
+                            <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </section>
+            </aside>
+        </div>
+
+        <partial name="_Enrollments" model="Model" />
+    }
+</div>

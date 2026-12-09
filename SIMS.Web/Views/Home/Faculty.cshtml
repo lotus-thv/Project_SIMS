@@ -1,0 +1,80 @@
+@model SIMS.Web.Models.DashboardViewModel
+@{ ViewData["Title"] = "Teaching Overview"; }
+<div class="dashboard dashboard-faculty">
+    <header class="page-heading">
+        <div>
+            <h1>Teaching overview</h1>
+            <p class="page-subtitle">Assigned courses, enrolled student counts, and ungraded enrollments</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-outline-secondary" asp-controller="DataTransfer" asp-action="Index">CSV Grade Sync</a>
+            <a class="btn btn-primary" asp-controller="Faculty" asp-action="Index">Assigned courses</a>
+        </div>
+    </header>
+
+    @if (Model.Notice != null)
+    {
+        <div class="alert alert-info" role="status">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+            <span>@Model.Notice</span>
+        </div>
+    }
+    else
+    {
+        <partial name="_Metrics" model="Model" />
+
+        <section class="surface-panel mb-4">
+            <div class="dashboard-panel-heading">
+                <div>
+                    <h2>Grading queue</h2>
+                    <p class="dashboard-panel-subtitle">Assigned classes with ungraded enrollments</p>
+                </div>
+                <span class="dashboard-meta-count">@Model.Courses.Count(c => c.PendingGrades > 0) pending</span>
+            </div>
+
+            @if (!Model.Courses.Any(c => c.PendingGrades > 0))
+            {
+                <div class="dashboard-grading-complete">
+                    <span><i class="bi bi-check2" aria-hidden="true"></i></span>
+                    <div>
+                        <h3>All enrollments are graded</h3>
+                        <p>Every student in your assigned courses has a recorded score</p>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="grading-queue-list">
+                    @foreach (var course in Model.Courses.Where(c => c.PendingGrades > 0).OrderByDescending(c => c.PendingGrades))
+                    {
+                        var completionPct = course.Students > 0
+                            ? Math.Clamp((int)Math.Round(Math.Max(0, course.Students - course.PendingGrades) * 100.0 / course.Students), 0, 95)
+                            : 0;
+                        <div class="grading-queue-row">
+                            <div class="grading-queue-meta">
+                                <span class="dashboard-record-id">@course.Code</span>
+                                <div class="grading-queue-title">
+                                    <strong>@course.Title</strong>
+                                    <span>@course.Students enrolled · @course.Credits credits</span>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center flex-wrap gap-3">
+                                <div class="queue-progress-inline d-none d-sm-flex">
+                                    <span class="queue-progress-track" aria-hidden="true">
+                                        <span class="queue-progress-fill" style="display:block;width:@(completionPct)%"></span>
+                                    </span>
+                                </div>
+                                <span class="academic-status academic-status-pending">
+                                    <span class="status-dot" aria-hidden="true"></span> @course.PendingGrades ungraded
+                                </span>
+                                <a class="btn btn-sm btn-primary" asp-controller="Faculty" asp-action="CourseGrades" asp-route-id="@course.Id">Enter grades</a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+
+        <partial name="_TeachingCourses" model="Model" />
+    }
+</div>

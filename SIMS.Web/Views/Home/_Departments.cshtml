@@ -1,0 +1,60 @@
+@model SIMS.Web.Models.DashboardViewModel
+@{
+    var sorted = Model.Departments.OrderByDescending(d => d.Students).ThenBy(d => d.Name).ToList();
+    var total = sorted.Sum(department => department.Students);
+    var max = sorted.Count > 0 ? Math.Max(1, sorted.Max(department => department.Students)) : 1;
+    var topDepartment = sorted.FirstOrDefault();
+    var summaryLabel = topDepartment != null
+        ? $"Student distribution across {sorted.Count} departments, totaling {total} students. Highest enrollment: {topDepartment.Name} with {topDepartment.Students} students."
+        : "No department enrollment data available.";
+}
+<section class="surface-panel dashboard-departments h-100 d-flex flex-column" aria-label="@summaryLabel">
+    <div class="dashboard-panel-heading">
+        <div>
+            <h2>Students by department</h2>
+            <p class="dashboard-panel-subtitle">Ranked by active student headcount</p>
+        </div>
+        <span class="dashboard-meta-count">@total students · @sorted.Count departments</span>
+    </div>
+    @if (sorted.Count == 0)
+    {
+        <div class="dashboard-empty my-auto">
+            <span><i class="bi bi-bar-chart-line" aria-hidden="true"></i></span>
+            <h3>No department records yet</h3>
+            <p>Department counts appear once student profiles are added</p>
+        </div>
+    }
+    else
+    {
+        <div class="department-chart flex-grow-1" role="list" aria-label="@summaryLabel">
+            @for (var i = 0; i < sorted.Count; i++)
+            {
+                var department = sorted[i];
+                var width = (department.Students * 100.0 / max).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+                var percent = total > 0 ? department.Students * 100.0 / total : 0;
+                <div class="department-chart-row" role="listitem">
+                    <div class="department-chart-label">
+                        <span>
+                            <span class="department-rank" aria-hidden="true">@(i + 1)</span>
+                            @department.Name
+                        </span>
+                        <span>
+                            <strong>@department.Students</strong>
+                            <small>@percent.ToString("0.#")%</small>
+                        </span>
+                    </div>
+                    <div class="department-chart-track" aria-hidden="true">
+                        <div class="department-chart-fill" style="width: @(width)%"></div>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="dashboard-chart-footnote">
+            <span>Active, non-archived student accounts</span>
+            @if (topDepartment != null && total > 0)
+            {
+                <span class="font-mono">Largest: @topDepartment.Name (@((topDepartment.Students * 100.0 / total).ToString("0.#"))%)</span>
+            }
+        </div>
+    }
+</section>

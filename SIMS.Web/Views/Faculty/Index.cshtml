@@ -1,0 +1,61 @@
+@model IEnumerable<SIMS.Domain.Entities.Course>
+@{
+    ViewData["Title"] = "Classes & Grading";
+    var courses = Model.ToList();
+}
+
+<div class="workspace-page">
+    <div class="page-heading">
+        <div>
+            <h1>Classes &amp; grading <span class="page-title-meta">@courses.Count</span></h1>
+            <p class="page-subtitle">Class rosters and final gradebooks for assigned courses</p>
+        </div>
+        <div class="page-actions">
+            <a asp-controller="DataTransfer" asp-action="Index" class="btn btn-outline-secondary">CSV Grade Sync</a>
+        </div>
+    </div>
+
+    <section class="card ledger-panel mb-4" aria-label="Assigned courses">
+        @if (courses.Count == 0)
+        {
+            <div class="empty-state">
+                <i class="bi bi-easel2" aria-hidden="true"></i>
+                <h2>No assigned courses</h2>
+                <p>Courses linked to your faculty profile appear here once assigned by an administrator</p>
+            </div>
+        }
+        else
+        {
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Course title</th>
+                                <th>Credits</th>
+                                <th class="text-end">Classroom actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var course in courses)
+                            {
+                                <tr>
+                                    <td><span class="code-badge">@course.Code</span></td>
+                                    <td class="fw-semibold text-dark">@course.Title</td>
+                                    <td><span class="credit-pill">@course.Credits cr</span></td>
+                                    <td class="text-end text-nowrap">
+                                        <div class="table-row-actions">
+                                            <a asp-action="ClassList" asp-route-id="@course.Id" class="btn btn-sm btn-outline-secondary">Class roster</a>
+                                            <a asp-action="CourseGrades" asp-route-id="@course.Id" class="btn btn-sm btn-primary">Enter grades</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </section>
+</div>

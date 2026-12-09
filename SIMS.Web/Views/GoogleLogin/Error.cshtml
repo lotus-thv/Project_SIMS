@@ -1,0 +1,10 @@
+@model string
+@{ ViewData["Title"] = "Google Sign-In Failed"; }
+<section class="surface-panel error-panel">
+    <div class="empty-state">
+        <i class="bi bi-shield-exclamation" aria-hidden="true"></i>
+        <h1>Google sign-in could not be completed</h1>
+        <p>@Model</p>
+        <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-primary">Return to sign in</a>
+    </div>
+</section>

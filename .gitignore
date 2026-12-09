@@ -1,0 +1,18 @@
+# Local build output and validation artifacts
+[Bb]in/
+[Oo]bj/
+TestResults/
+/.artifacts*/
+/.build-check/
+/.validation/
+/.verification/
+
+# User-specific IDE settings
+.vs/
+*.user
+*.suo
+
+# Local environment files
+.env
+.env.*
+!.env.example

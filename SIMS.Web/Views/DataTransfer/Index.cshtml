@@ -1,0 +1,95 @@
+@{ ViewData["Title"] = "CSV Data Hub"; }
+<div class="workspace-page">
+    <div class="page-heading">
+        <div>
+            <h1>CSV Data Hub</h1>
+            <p class="page-subtitle">Import UTF-8 CSV templates or export current tables for reporting</p>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] is string success)
+    {
+        <div class="alert alert-success mb-4" role="alert"><i class="bi bi-check-circle" aria-hidden="true"></i> <span>@success</span></div>
+    }
+    @if (TempData["ErrorMessage"] is string error)
+    {
+        <div class="alert alert-danger mb-4" role="alert"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> <span>@error</span></div>
+    }
+
+    <div class="transfer-format-banner mb-4">
+        <i class="bi bi-info-circle" aria-hidden="true"></i>
+        <p>Keep template column headers unchanged. Upload UTF-8 CSV files up to 1 MB or 5,000 rows, with dates formatted as <code>yyyy-MM-dd</code>.</p>
+    </div>
+
+    <div class="row g-4 mb-4">
+        @foreach (var kind in User.IsInRole("Administrator") ? new[] { "students", "faculty", "grades" } : new[] { "grades" })
+        {
+            var title = kind == "students" ? "Students" : kind == "faculty" ? "Faculty" : "Grades";
+            <div class="@(User.IsInRole("Administrator") ? "col-xl-4 col-md-6" : "col-lg-8")">
+                <section class="card surface-panel transfer-card h-100">
+                    <div class="card-body">
+                        <div class="transfer-card-head">
+                            <h2>@title</h2>
+                            <span class="code-badge">@(kind).csv</span>
+                        </div>
+                        <p class="text-muted transfer-description">
+                            @(kind == "grades"
+                                ? "Export active gradebooks, edit the Grade column (0.0–10.0), and import changes"
+                                : "Batch create new accounts or download current records as CSV")
+                        </p>
+                        <div class="transfer-downloads">
+                            <a class="btn btn-outline-secondary btn-sm" asp-action="Export" asp-route-kind="@kind">Export CSV</a>
+                            <a class="template-link" asp-action="Template" asp-route-kind="@kind">Download template</a>
+                        </div>
+                        <form asp-action="Import" method="post" enctype="multipart/form-data" class="transfer-upload">
+                            <input type="hidden" name="kind" value="@kind" />
+                            <label for="csv-@kind" class="form-label">CSV file<span class="required-mark" aria-hidden="true">*</span></label>
+                            <input id="csv-@kind" class="form-control" type="file" name="file" accept=".csv" required aria-describedby="help-@kind" />
+                            <p id="help-@kind" class="form-text mb-3">
+                                @(kind == "grades"
+                                    ? "Scores from 0.0 to 10.0; leave blank to clear a grade"
+                                    : "Adds new records using valid institutional email addresses")
+                            </p>
+                            <button class="btn btn-primary w-100" type="submit">Import @title.ToLowerInvariant()</button>
+                        </form>
+                    </div>
+                </section>
+            </div>
+        }
+    </div>
+
+    @if (User.IsInRole("Administrator"))
+    {
+        <section class="card ledger-panel">
+            <div class="ledger-header">
+                <h2 class="mb-1">Department IDs</h2>
+                <p class="text-muted small mb-0">Reference GUIDs for the <code>DepartmentId</code> column in student and faculty imports</p>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Department</th>
+                                <th>DepartmentId</th>
+                                <th class="text-end">Quick copy</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var department in (IEnumerable<SIMS.Domain.Entities.Department>)ViewBag.Departments)
+                            {
+                                <tr>
+                                    <td class="fw-semibold text-dark">@department.Name</td>
+                                    <td><code class="department-id">@department.Id</code></td>
+                                    <td class="text-end">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" data-copy="@department.Id" aria-label="Copy ID for @department.Name">Copy ID</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    }
+</div>

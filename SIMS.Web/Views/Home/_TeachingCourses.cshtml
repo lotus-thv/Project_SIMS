@@ -1,0 +1,78 @@
+@model SIMS.Web.Models.DashboardViewModel
+<section class="card ledger-panel mb-4">
+    <div class="dashboard-panel-heading">
+        <div>
+            <h2>Assigned courses</h2>
+            <p class="dashboard-panel-subtitle">Class rosters and course gradebooks</p>
+        </div>
+        <span class="dashboard-meta-count">@Model.Courses.Count assigned</span>
+    </div>
+    @if (Model.Courses.Count == 0)
+    {
+        <div class="dashboard-empty">
+            <span><i class="bi bi-journal-bookmark" aria-hidden="true"></i></span>
+            <h3>No assigned courses yet</h3>
+            <p>Courses assigned to your faculty profile appear here</p>
+        </div>
+    }
+    else
+    {
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Course title</th>
+                            <th>Credits</th>
+                            <th>Enrolled</th>
+                            <th>Grading status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var course in Model.Courses)
+                        {
+                            var completionPct = course.PendingGrades == 0
+                                ? 100
+                                : course.Students > 0
+                                    ? Math.Clamp((int)Math.Round(Math.Max(0, course.Students - course.PendingGrades) * 100.0 / course.Students), 0, 95)
+                                    : 0;
+                            <tr>
+                                <td><span class="dashboard-record-id">@course.Code</span></td>
+                                <td class="dashboard-course-title">@course.Title</td>
+                                <td><span class="credit-pill">@course.Credits cr</span></td>
+                                <td class="font-mono">@course.Students</td>
+                                <td>
+                                    <div class="queue-progress-inline">
+                                        @if (course.PendingGrades > 0)
+                                        {
+                                            <span class="academic-status academic-status-pending">
+                                                <span class="status-dot" aria-hidden="true"></span> @course.PendingGrades ungraded
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="academic-status academic-status-passed">
+                                                <span class="status-dot" aria-hidden="true"></span> Complete
+                                            </span>
+                                        }
+                                        <span class="queue-progress-track d-none d-md-block" aria-hidden="true">
+                                            <span class="queue-progress-fill @(course.PendingGrades == 0 ? "is-complete" : "")" style="display:block;width:@(completionPct)%"></span>
+                                        </span>
+                                    </div>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <div class="table-row-actions">
+                                        <a class="btn btn-sm btn-outline-secondary" asp-controller="Faculty" asp-action="ClassList" asp-route-id="@course.Id">Roster</a>
+                                        <a class="btn btn-sm btn-primary" asp-controller="Faculty" asp-action="CourseGrades" asp-route-id="@course.Id">Gradebook</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</section>

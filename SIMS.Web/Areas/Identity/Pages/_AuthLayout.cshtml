@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#141415" />
+    <title>@ViewData["Title"] · SIMS</title>
+    <script>
+        (() => {
+            try {
+                const theme = localStorage.getItem('sims-theme') === 'light' ? 'light' : 'dark';
+                document.documentElement.dataset.theme = theme;
+                document.documentElement.dataset.bsTheme = theme;
+            } catch {
+                document.documentElement.dataset.theme = 'dark';
+                document.documentElement.dataset.bsTheme = 'dark';
+            }
+        })();
+    </script>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="auth-body">
+    <main class="auth-shell">
+        <aside class="auth-story" aria-label="System overview">
+            <a class="auth-brand" href="/" aria-label="SIMS home">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 4L21 8.5L12 13L3 8.5L12 4Z" fill="currentColor" />
+                    <path d="M6.5 11.5V16.2C6.5 18 9 19.5 12 19.5C15 19.5 17.5 18 17.5 16.2V11.5L12 14.3L6.5 11.5Z" fill="currentColor" fill-opacity="0.6" />
+                </svg>
+                <span class="auth-brand-name">SIMS</span>
+            </a>
+
+            <div class="auth-story-content">
+                <p class="auth-story-title">Student records, course registration, and 10-point gradebooks in one registry</p>
+                <p>Sign in with your institutional account to open the workspace assigned to administrators, faculty, or students.</p>
+
+                <div class="auth-preview-card" aria-label="Sample transcript ledger">
+                    <div class="auth-preview-head">
+                        <span>Academic transcript · Fall 2026</span>
+                        <strong>SE18042</strong>
+                    </div>
+                    <div class="auth-preview-row">
+                        <span class="auth-preview-code">PRN211</span>
+                        <span class="auth-preview-course">Cross-Platform App Programming</span>
+                        <span class="auth-preview-credits">3 cr</span>
+                        <span class="auth-preview-grade is-distinction">8.8</span>
+                    </div>
+                    <div class="auth-preview-row">
+                        <span class="auth-preview-code">CSD201</span>
+                        <span class="auth-preview-course">Data Structures and Algorithms</span>
+                        <span class="auth-preview-credits">3 cr</span>
+                        <span class="auth-preview-grade is-distinction">8.4</span>
+                    </div>
+                    <div class="auth-preview-row">
+                        <span class="auth-preview-code">DBI202</span>
+                        <span class="auth-preview-course">Introduction to Databases</span>
+                        <span class="auth-preview-credits">3 cr</span>
+                        <span class="auth-preview-grade is-passed">7.9</span>
+                    </div>
+                    <div class="auth-preview-foot">
+                        <span>Credit-weighted GPA (10-point scale)</span>
+                        <strong>8.37 / 10</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="auth-story-footer">
+                <span>Student Information Management System</span>
+                <span>ASP.NET Core 8</span>
+            </div>
+        </aside>
+
+        <section class="auth-panel" aria-label="Account sign-in">
+            <div class="auth-panel-top">
+                <button type="button" class="auth-theme-btn" data-auth-theme-toggle aria-pressed="true" aria-label="Switch to light mode" title="Toggle theme">
+                    <i class="bi bi-sun auth-theme-icon-light" aria-hidden="true"></i>
+                    <i class="bi bi-moon auth-theme-icon-dark" aria-hidden="true"></i>
+                    <span data-auth-theme-label>Light</span>
+                </button>
+            </div>
+            <div class="auth-content">@RenderBody()</div>
+            <footer class="auth-panel-footer">
+                <span>© @DateTime.Now.Year SIMS</span>
+                <span>Role-scoped access</span>
+            </footer>
+        </section>
+    </main>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/auth.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

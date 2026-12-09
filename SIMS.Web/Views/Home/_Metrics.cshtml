@@ -1,0 +1,41 @@
+@model SIMS.Web.Models.DashboardViewModel
+@{
+    var notes = Model.Role == "Administrator"
+        ? new[] { "Active student profiles", "Published in catalog", "Teaching staff", "All semesters" }
+        : Model.Role == "Faculty"
+            ? new[] { "Assigned courses", "Distinct enrolled students", "Awaiting final score", "Graded enrollments" }
+            : new[] { "Open semesters", "Open semesters", "Courses with final score", "10-point credit-weighted" };
+}
+<section class="stat-ledger" aria-label="Summary statistics">
+    @for (var i = 0; i < Model.Metrics.Count; i++)
+    {
+        var metric = Model.Metrics[i];
+        var displayLabel = metric.Label switch
+        {
+            "Courses Registered in Open Semesters" => "Registered courses",
+            "Credits Registered in Open Semesters" => "Active credits",
+            "Credit-Weighted Average (10-Point Scale)" => "Weighted GPA",
+            _ => metric.Label
+        };
+        var cellTone = "";
+        if (displayLabel == "Weighted GPA" && metric.Value != "Not Graded")
+        {
+            cellTone = "is-accent";
+        }
+        else if (metric.Label == "Ungraded Enrollments" && metric.Value != "0")
+        {
+            cellTone = "is-warning";
+        }
+        <div class="stat-ledger-cell @cellTone">
+            <span class="stat-ledger-label" title="@metric.Label">@displayLabel</span>
+            <span class="stat-ledger-value">
+                @metric.Value
+                @if (displayLabel == "Weighted GPA" && metric.Value != "Not Graded")
+                {
+                    <small>/ 10</small>
+                }
+            </span>
+            <span class="stat-ledger-meta">@notes[i % notes.Length]</span>
+        </div>
+    }
+</section>

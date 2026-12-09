@@ -1,0 +1,162 @@
+@model IEnumerable<SIMS.Application.DTOs.MyGradeDto>
+@{
+    ViewData["Title"] = "Transcript";
+    var records = Model.ToList();
+    var graded = records.Where(g => g.Grade.HasValue).ToList();
+    var gradedCredits = graded.Sum(g => g.Credits);
+    var weightedGpa = gradedCredits > 0
+        ? Math.Round(graded.Sum(g => g.Grade!.Value * g.Credits) / gradedCredits, 2).ToString("0.00")
+        : "—";
+    var distinctionCount = records.Count(g => g.Grade >= 8.0);
+    var passedOnlyCount = records.Count(g => g.Grade >= 5.0 && g.Grade < 8.0);
+    var failedCount = records.Count(g => g.Grade.HasValue && g.Grade < 5.0);
+    var pendingCount = records.Count(g => !g.Grade.HasValue);
+    string Pct(int count) => records.Count > 0
+        ? (count * 100.0 / records.Count).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)
+        : "0";
+}
+
+<div class="workspace-page">
+    <div class="page-heading">
+        <div>
+            <h1>Academic transcript</h1>
+            <p class="page-subtitle">10-point grading scale · Passing score 5.0 · Distinction 8.0 and above</p>
+        </div>
+        <div class="page-actions">
+            <a asp-action="Registration" class="btn btn-primary">Register courses</a>
+        </div>
+    </div>
+
+    <section class="stat-ledger" aria-label="Transcript summary">
+        <div class="stat-ledger-cell">
+            <span class="stat-ledger-label">Total courses</span>
+            <span class="stat-ledger-value">@records.Count</span>
+            <span class="stat-ledger-meta">All semesters</span>
+        </div>
+        <div class="stat-ledger-cell">
+            <span class="stat-ledger-label">Earned credits</span>
+            <span class="stat-ledger-value">@records.Where(g => g.Grade >= 5.0).Sum(g => g.Credits)</span>
+            <span class="stat-ledger-meta">Passed courses (≥ 5.0)</span>
+        </div>
+        <div class="stat-ledger-cell @(weightedGpa != "—" ? "is-accent" : "")">
+            <span class="stat-ledger-label">Weighted GPA</span>
+            <span class="stat-ledger-value">@weightedGpa<small>/ 10</small></span>
+            <span class="stat-ledger-meta">Credit-weighted average</span>
+        </div>
+        <div class="stat-ledger-cell @(pendingCount > 0 ? "is-warning" : "")">
+            <span class="stat-ledger-label">In progress</span>
+            <span class="stat-ledger-value">@pendingCount</span>
+            <span class="stat-ledger-meta">Awaiting final score</span>
+        </div>
+    </section>
+
+    <section class="card ledger-panel mb-4" aria-label="Course transcript">
+        @if (records.Count == 0)
+        {
+            <div class="empty-state">
+                <i class="bi bi-mortarboard" aria-hidden="true"></i>
+                <h2>No transcript records yet</h2>
+                <p>Enroll in departmental courses to begin building your academic transcript</p>
+                <a asp-action="Registration" class="btn btn-primary">Register courses</a>
+            </div>
+        }
+        else
+        {
+            <div class="transcript-distribution" aria-label="Grade standing distribution">
+                <div class="transcript-distribution-head">
+                    <strong>Standing distribution</strong>
+                    <div class="transcript-legend">
+                        <span class="transcript-legend-item"><span class="legend-dot legend-dot--distinction"></span> Distinction @distinctionCount</span>
+                        <span class="transcript-legend-item"><span class="legend-dot legend-dot--passed"></span> Passed @passedOnlyCount</span>
+                        <span class="transcript-legend-item"><span class="legend-dot legend-dot--pending"></span> In progress @pendingCount</span>
+                        @if (failedCount > 0)
+                        {
+                            <span class="transcript-legend-item"><span class="legend-dot legend-dot--failed"></span> Failed @failedCount</span>
+                        }
+                    </div>
+                </div>
+                <div class="transcript-segmented-bar" aria-hidden="true">
+                    @if (distinctionCount > 0)
+                    {
+                        <div class="transcript-segment transcript-segment--distinction" style="width: @(Pct(distinctionCount))%"></div>
+                    }
+                    @if (passedOnlyCount > 0)
+                    {
+                        <div class="transcript-segment transcript-segment--passed" style="width: @(Pct(passedOnlyCount))%"></div>
+                    }
+                    @if (pendingCount > 0)
+                    {
+                        <div class="transcript-segment transcript-segment--pending" style="width: @(Pct(pendingCount))%"></div>
+                    }
+                    @if (failedCount > 0)
+                    {
+                        <div class="transcript-segment transcript-segment--failed" style="width: @(Pct(failedCount))%"></div>
+                    }
+                </div>
+            </div>
+
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Semester</th>
+                                <th>Code</th>
+                                <th>Course title</th>
+                                <th>Credits</th>
+                                <th>Score</th>
+                                <th>Standing</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in records)
+                            {
+                                var scoreTone = !item.Grade.HasValue ? "" : item.Grade >= 8.0 ? "score-distinction" : item.Grade >= 5.0 ? "score-passed" : "score-failed";
+                                var scorePct = item.Grade.HasValue ? Math.Clamp(item.Grade.Value * 10.0, 0, 100).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) : "0";
+                                <tr>
+                                    <td><span class="badge bg-secondary font-mono">@item.SemesterName</span></td>
+                                    <td><span class="code-badge">@item.CourseCode</span></td>
+                                    <td class="fw-semibold text-dark">@item.CourseTitle</td>
+                                    <td><span class="credit-pill">@item.Credits cr</span></td>
+                                    <td>
+                                        @if (item.Grade.HasValue)
+                                        {
+                                            <div class="score-meter-cell">
+                                                <span class="score-value @scoreTone">@item.Grade.Value.ToString("0.0")</span>
+                                                <span class="score-bar-track" aria-hidden="true">
+                                                    <span class="score-bar-fill @scoreTone" style="display:block;width:@(scorePct)%"></span>
+                                                </span>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted font-mono">—</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (!item.Grade.HasValue)
+                                        {
+                                            <span class="badge bg-warning"><span class="status-dot" aria-hidden="true"></span> In progress</span>
+                                        }
+                                        else if (item.Grade >= 8.0)
+                                        {
+                                            <span class="badge bg-primary"><span class="status-dot" aria-hidden="true"></span> Distinction</span>
+                                        }
+                                        else if (item.Grade >= 5.0)
+                                        {
+                                            <span class="badge bg-success"><span class="status-dot" aria-hidden="true"></span> Passed</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger"><span class="status-dot" aria-hidden="true"></span> Failed</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </section>
+</div>

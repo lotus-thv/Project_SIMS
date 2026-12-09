@@ -1,0 +1,100 @@
+@model SIMS.Web.Models.DashboardViewModel
+<section class="card ledger-panel mb-4">
+    <div class="dashboard-panel-heading">
+        <div>
+            <h2>@(Model.Role == "Administrator" ? "Recent course enrollments" : "Enrolled courses")</h2>
+            <p class="dashboard-panel-subtitle">@(Model.Role == "Administrator" ? "Latest 10 registrations across departments" : "Registered courses and standing across semesters")</p>
+        </div>
+        @if (Model.Role == "Student")
+        {
+            <a class="btn btn-sm btn-outline-secondary" asp-controller="StudentPortal" asp-action="MyGrades">Full transcript</a>
+        }
+        else
+        {
+            <span class="dashboard-meta-count">@Model.Enrollments.Count latest</span>
+        }
+    </div>
+    @if (Model.Enrollments.Count == 0)
+    {
+        <div class="dashboard-empty">
+            <span><i class="bi bi-journal-text" aria-hidden="true"></i></span>
+            <h3>No enrollments yet</h3>
+            <p>Course registrations and grades appear here once recorded</p>
+            @if (Model.Role == "Student")
+            {
+                <a class="btn btn-primary btn-sm" asp-controller="StudentPortal" asp-action="Registration">Register courses</a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            @if (Model.Role == "Administrator")
+                            {
+                                <th>Student ID</th>
+                            }
+                            <th>Course</th>
+                            <th>Semester</th>
+                            <th>Registered</th>
+                            <th>Grade</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var enrollment in Model.Enrollments)
+                        {
+                            var scoreTone = !enrollment.Grade.HasValue ? "" : enrollment.Grade >= 8 ? "score-distinction" : enrollment.Grade >= 5 ? "score-passed" : "score-failed";
+                            var scorePct = enrollment.Grade.HasValue ? Math.Clamp(enrollment.Grade.Value * 10.0, 0, 100).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) : "0";
+                            <tr>
+                                @if (Model.Role == "Administrator")
+                                {
+                                    <td><span class="dashboard-record-id">@enrollment.Student</span></td>
+                                }
+                                <td class="dashboard-course-title">@enrollment.Course</td>
+                                <td><span class="dashboard-semester">@enrollment.Semester</span></td>
+                                <td class="text-muted text-nowrap font-mono">@enrollment.Date.ToString("dd MMM yyyy")</td>
+                                <td>
+                                    @if (enrollment.Grade.HasValue)
+                                    {
+                                        <div class="score-meter-cell">
+                                            <span class="score-value @scoreTone">@enrollment.Grade.Value.ToString("0.0")</span>
+                                            <span class="score-bar-track" aria-hidden="true">
+                                                <span class="score-bar-fill @scoreTone" style="display:block;width:@(scorePct)%"></span>
+                                            </span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted font-mono">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!enrollment.Grade.HasValue)
+                                    {
+                                        <span class="academic-status academic-status-pending"><span class="status-dot" aria-hidden="true"></span> In progress</span>
+                                    }
+                                    else if (enrollment.Grade >= 8)
+                                    {
+                                        <span class="academic-status academic-status-distinction"><span class="status-dot" aria-hidden="true"></span> Distinction</span>
+                                    }
+                                    else if (enrollment.Grade >= 5)
+                                    {
+                                        <span class="academic-status academic-status-passed"><span class="status-dot" aria-hidden="true"></span> Passed</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="academic-status academic-status-failed"><span class="status-dot" aria-hidden="true"></span> Failed</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</section>

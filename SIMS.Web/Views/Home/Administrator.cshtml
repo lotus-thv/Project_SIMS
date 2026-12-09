@@ -1,0 +1,57 @@
+@model SIMS.Web.Models.DashboardViewModel
+@{ ViewData["Title"] = "Institution Overview"; }
+<div class="dashboard dashboard-admin">
+    <header class="page-heading">
+        <div>
+            <h1>Institution overview</h1>
+            <p class="page-subtitle">Student headcount, published courses, faculty staffing, and recent registrations</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-outline-secondary" asp-controller="DataTransfer" asp-action="Index">CSV Data Hub</a>
+            <a class="btn btn-primary" asp-controller="Students" asp-action="Create">Add student</a>
+        </div>
+    </header>
+
+    <partial name="_Metrics" model="Model" />
+
+    <div class="row g-4 mb-4">
+        <div class="col-xl-8">
+            <partial name="_Departments" model="Model" />
+        </div>
+        <aside class="col-xl-4">
+            <section class="surface-panel dashboard-quick-panel h-100">
+                <div class="dashboard-panel-heading">
+                    <div>
+                        <h2>Registry modules</h2>
+                        <p class="dashboard-panel-subtitle">Direct access to institutional records</p>
+                    </div>
+                </div>
+                <div class="dashboard-quick-links">
+                    <a asp-controller="Students" asp-action="Index">
+                        <span class="quick-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+                        <span><strong>Students</strong><small>Create, edit, or search student profiles</small></span>
+                        <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                    </a>
+                    <a asp-controller="Courses" asp-action="Index">
+                        <span class="quick-icon"><i class="bi bi-journal-bookmark" aria-hidden="true"></i></span>
+                        <span><strong>Courses</strong><small>Credits, prerequisites, and assigned faculty</small></span>
+                        <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                    </a>
+                    <a asp-controller="Faculty" asp-action="Index">
+                        <span class="quick-icon"><i class="bi bi-easel2" aria-hidden="true"></i></span>
+                        <span><strong>Classes &amp; grading</strong><small>Class rosters and final gradebooks</small></span>
+                        <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                    </a>
+                </div>
+                <div class="dashboard-panel-footer-note">
+                    <strong>Bulk CSV operations</strong>
+                    Import or export UTF-8 student, faculty, and grade sheets
+                    <br />
+                    <a asp-controller="DataTransfer" asp-action="Index">Open CSV Data Hub <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                </div>
+            </section>
+        </aside>
+    </div>
+
+    <partial name="_Enrollments" model="Model" />
+</div>

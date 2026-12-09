@@ -1,0 +1,58 @@
+@model IEnumerable<SIMS.Application.DTOs.CourseGradeDto>
+@{
+    ViewData["Title"] = "Class Roster";
+    var students = Model.OrderBy(s => s.StudentCode).ThenBy(s => s.SemesterName).ToList();
+    var uniqueStudents = students.Select(s => s.StudentId).Distinct().Count();
+}
+
+<div class="workspace-page">
+    <div class="page-heading">
+        <div>
+            <h1>@ViewBag.CourseCode — @ViewBag.CourseTitle</h1>
+            <p class="page-subtitle">@uniqueStudents students · @students.Count enrollments</p>
+        </div>
+        <div class="page-actions">
+            <a asp-action="Index" class="btn btn-outline-secondary">All classes</a>
+            <a asp-action="CourseGrades" asp-route-id="@ViewContext.RouteData.Values["id"]" class="btn btn-primary">Enter grades</a>
+        </div>
+    </div>
+
+    <section class="card ledger-panel mb-4" aria-label="Class roster">
+        @if (students.Count == 0)
+        {
+            <div class="empty-state">
+                <i class="bi bi-people" aria-hidden="true"></i>
+                <h2>No enrolled students yet</h2>
+                <p>Students appear on this roster once they register for @ViewBag.CourseCode</p>
+            </div>
+        }
+        else
+        {
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th>Student ID</th>
+                                <th>Full name</th>
+                                <th>Semester</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (var i = 0; i < students.Count; i++)
+                            {
+                                <tr>
+                                    <td class="text-muted font-mono">@(i + 1)</td>
+                                    <td><span class="code-badge">@students[i].StudentCode</span></td>
+                                    <td class="fw-semibold text-dark">@students[i].StudentName</td>
+                                    <td><span class="badge bg-secondary font-mono">@students[i].SemesterName</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </section>
+</div>

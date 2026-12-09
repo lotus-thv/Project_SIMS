@@ -1,0 +1,15 @@
+@{
+    Layout = User.Identity?.IsAuthenticated == true
+        ? "/Views/Shared/_Layout.cshtml"
+        : "/Areas/Identity/Pages/_AuthLayout.cshtml";
+}
+
+@RenderBody()
+
+@section Styles {
+    @await RenderSectionAsync("Styles", required: false)
+}
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}
